@@ -62,6 +62,21 @@ Fallbacks and thumbs-downs show where the knowledge base needs work.
 **First e2e run:** the tests use Google Chrome if it's installed. For Playwright's own
 browser (what CI uses), run `npm run install-browsers -w e2e` once (about 150 MB).
 
+## Run with Docker
+
+The `Dockerfile` builds one image that serves the web app and the API on port 3001. It runs in
+production mode, so it needs a `DATABASE_URL` (add `DEEPSEEK_API_KEY` for AI replies).
+
+```bash
+docker build -t butch-ai .
+docker run --rm -p 3001:3001 -e DATABASE_URL=postgresql://user:pass@host:5432/db butch-ai
+```
+
+When changes land on `main`, the `Docker publish` workflow
+(`.github/workflows/docker-publish.yml`) builds this image and pushes it to Docker Hub as
+`butch-ai`, tagged `latest` and with the short commit SHA. It needs the repository secrets
+`DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`.
+
 ## Project layout
 
 ```

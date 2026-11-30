@@ -1,0 +1,30 @@
+# Keep the build context small and keep secrets out of the image.
+.git
+.github
+.claude
+.vscode
+node_modules
+**/node_modules
+dist
+**/dist
+coverage
+**/*.tsbuildinfo
+server/src/generated
+
+# Never copy environment files (the repo is public and so is the image).
+.env
+**/.env
+.env.*
+**/.env.*
+!**/.env.example
+
+# Not needed to build or run the app (npm ci still reads e2e/package.json to match the lockfile)
+e2e/*
+!e2e/package.json
+docs
+Sprint 1 Submission
+*.pdf
+*.pptx
+docker-compose.yml
+Dockerfile
+.dockerignore
