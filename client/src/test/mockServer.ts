@@ -32,6 +32,7 @@ export function chatReply(request: ChatRequest): ChatResponse {
     reply: `Here's what I know about: ${request.message}`,
     kind: 'answer',
     pose: 'thumbsup',
+    generalKnowledge: false,
     sources: [{ label: 'WSU Academic Calendar', url: 'https://catalog.wsu.edu/AcademicCalendar' }],
   };
 }

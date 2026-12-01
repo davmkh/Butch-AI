@@ -31,6 +31,31 @@ describe('search against the seed knowledge base', () => {
     ['What are the admission deadlines?', 'admissions-dates'],
     ['When is spring break?', 'spring-2027-spring-break'],
     ['What are the rec center hours?', 'rec-src-hours'],
+    // Sprint 3 knowledge: later years, Greek life, clubs, dining, the Chinook, services
+    ['When is spring break 2028?', 'spring-2028-spring-break'],
+    ['When does fall 2027 start?', 'fall-2027-classes-begin'],
+    ['finals week spring 2029', 'spring-2029-finals-week'],
+    ['What fraternities are there?', 'greek-ifc-fraternities'],
+    ['What sororities are at WSU?', 'greek-panhellenic-sororities'],
+    ['Tell me about Sigma Nu', 'greek-chapter-sigma-nu'],
+    ['Tell me about Pike', 'greek-chapter-pi-kappa-alpha'],
+    ['Tell me about Sigma Chi', 'greek-chapter-sigma-chi'],
+    ['Tell me about Kappa Kappa Gamma', 'greek-chapter-kappa-kappa-gamma'],
+    ['Tell me about Kappa Delta', 'greek-chapter-kappa-delta'],
+    ['Tell me about Kappa Delta Chi', 'greek-chapter-kappa-delta-chi'],
+    ['Who is the president of Pike?', 'greek-chapter-pi-kappa-alpha'],
+    ['Tell me about our football team', 'athletics-overview'],
+    ['Tell me about the basketball team', 'athletics-overview'],
+    ['intramural football', 'rec-intramurals'],
+    ['How do I join a sorority?', 'greek-sorority-recruitment'],
+    ['How much does a frat cost?', 'greek-costs-dues'],
+    ['How do I start a club?', 'clubs-start-rso'],
+    ['Is there an esports club?', 'clubs-gaming-esports'],
+    ['Where can I get pizza?', 'dining-little-caesars'],
+    ['Is there a gym in the Chinook?', 'rec-chinook-fitness'],
+    ['How much is a parking permit?', 'parking-permits'],
+    ['Who is the president of WSU?', 'wsu-president'],
+    ['When is Presidents Day?', 'spring-2027-presidents-day'],
   ])('%s -> %s', (question, expectedId) => {
     const [best] = search(kb, question, { today: '2026-09-25' });
     expect(best?.entry.id).toBe(expectedId);
@@ -38,7 +63,7 @@ describe('search against the seed knowledge base', () => {
   });
 
   it('is not confident about topics the knowledge base does not cover (US-02)', () => {
-    const [best] = search(kb, 'How do I get a refund on my parking permit?');
+    const [best] = search(kb, 'How do I appeal a parking citation?');
     expect(best?.score ?? 0).toBeLessThan(THRESHOLD);
   });
 
@@ -97,7 +122,7 @@ describe('understanding how students actually type', () => {
     // "parking" must not become "park" ~ "part", and "deal" must not become "meal".
     expect(search(kb, 'who do i talk to about parking')[0]?.score ?? 0).toBeLessThan(THRESHOLD);
     expect(search(kb, 'what is the meaning of life')[0]?.score ?? 0).toBeLessThan(THRESHOLD);
-    expect(search(kb, 'who won the super bowl')).toEqual([]);
+    expect(search(kb, 'who won the super bowl')[0]?.score ?? 0).toBeLessThan(THRESHOLD);
   });
 });
 

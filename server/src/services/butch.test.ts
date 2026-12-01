@@ -29,9 +29,28 @@ describe('Butch', () => {
     }));
     const { butch } = await buildButch({ name: 'deepseek', respond });
     const reply = await butch.reply('How many campuses does WSU have?', [], now);
-    expect(reply).toMatchObject({ kind: 'answer', text: 'WSU has six campuses!', entryIds: [] });
+    expect(reply).toMatchObject({
+      kind: 'answer',
+      text: 'WSU has six campuses!',
+      entryIds: [],
+      generalKnowledge: true,
+    });
     expect(reply.sources).toContainEqual(expect.objectContaining({ url: 'https://wsu.edu/' }));
     expect(respond.mock.calls[0]![0].facts).toEqual([]);
+  });
+
+  it('gives DeepSeek close-but-unconfident matches as context, with their sources', async () => {
+    const respond = vi.fn<Responder['respond']>(async () => ({
+      text: 'Sigma Nu is on Campus St!',
+      answered: true,
+    }));
+    const { butch } = await buildButch({ name: 'deepseek', respond });
+    const reply = await butch.reply('Does Sigma Nu do philanthropy work?', [], now);
+    const facts = respond.mock.calls[0]![0].facts.map((f) => f.entry.id);
+    expect(facts[0]).toBe('greek-chapter-sigma-nu');
+    expect(reply).toMatchObject({ kind: 'answer', generalKnowledge: false });
+    expect(reply.entryIds).toContain('greek-chapter-sigma-nu');
+    expect(reply.sources[0]?.url).toBe('https://wsuifc.com/?page_id=33');
   });
 
   it('falls back when DeepSeek says an unmatched question is off-topic (FR-05)', async () => {
@@ -45,7 +64,7 @@ describe('Butch', () => {
 
   it('falls back without an API call when unmatched and offline (FR-05)', async () => {
     const { butch } = await buildButch(new OfflineResponder());
-    const reply = await butch.reply('How do I get a refund on my parking permit?', [], now);
+    const reply = await butch.reply('How do I appeal a parking citation?', [], now);
     expect(reply.kind).toBe('fallback');
   });
 
@@ -68,7 +87,7 @@ describe('Butch', () => {
     const { butch, warn } = await buildButch(failing);
     const reply = await butch.reply('Tell me about campus life', [], now);
     expect(reply.kind).toBe('answer');
-    expect(reply.text).toContain('500+ student organizations');
+    expect(reply.text).toContain('WSU Involve');
     expect(warn).toHaveBeenCalledOnce();
   });
 
@@ -83,8 +102,29 @@ describe('Butch', () => {
   it('picks a pose from what the answer is about', async () => {
     const { butch } = await buildButch(new OfflineResponder());
     expect((await butch.reply('student football tickets', [], now)).pose).toBe('hype');
-    expect((await butch.reply('Is the gym open?', [], now)).pose).toBe('flex');
+    expect((await butch.reply('Is the gym open?', [], now)).pose).toBe('lift');
+    expect((await butch.reply('Is Southside open?', [], now)).pose).toBe('eat');
     expect((await butch.reply('When is SURCA?', [], now)).pose).toBe('study');
+  });
+
+  it('reacts to the student’s mood before the topic', async () => {
+    const { butch } = await buildButch(new OfflineResponder());
+    expect((await butch.reply('I missed the drop deadline, what now?', [], now)).pose).toBe('sad');
+    expect((await butch.reply('I just got accepted! When is housing due?', [], now)).pose).toBe(
+      'happy',
+    );
+    // A plain question about a deadline isn't bad news.
+    expect((await butch.reply('When is the drop deadline?', [], now)).pose).toBe('study');
+  });
+
+  it('picks a pose from the question when DeepSeek answers without facts', async () => {
+    const respond = vi.fn<Responder['respond']>(async () => ({ text: 'Sure!', answered: true }));
+    const { butch } = await buildButch({ name: 'deepseek', respond });
+    expect((await butch.reply('Where can I get pizza late at night?', [], now)).pose).toBe('eat');
+    expect((await butch.reply('Is there a bench press at the Chinook?', [], now)).pose).toBe(
+      'lift',
+    );
+    expect((await butch.reply('How many campuses does WSU have?', [], now)).pose).toBe('point');
   });
 
   it('keeps the facts word for word inside Butch’s offline voice', async () => {

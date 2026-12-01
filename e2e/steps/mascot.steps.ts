@@ -47,3 +47,12 @@ Then('the avatar returns to its default state once the response is displayed', a
   await expect(chat.lastReply).toContainText(/spring/i);
   await expect(chat.headerAvatar).toHaveAttribute('data-state', 'idle');
 });
+
+Then(
+  "Butch's reply shows his {string} reaction with a {word} emoji",
+  async ({ chat }, pose: string, emoji: string) => {
+    await expect(chat.lastReply.getByTestId('butch-avatar')).toHaveAttribute('data-pose', pose);
+    await expect(chat.lastReply.getByTestId('butch-reaction')).toHaveText(emoji);
+    await expect(chat.headerAvatar).toHaveAttribute('data-pose', pose);
+  },
+);

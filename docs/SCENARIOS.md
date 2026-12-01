@@ -38,15 +38,17 @@ what must be true. Each line matches one function in `e2e/steps/` by its text.
 
 ## US-02: Fallback when Butch can't answer (`02-fallback.feature`)
 
-| Scenario                        | What happens                                                                                                                          | Code                                                   |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| Question meets the threshold    | "When is Parents Weekend Fall 2026?" → reply has "Friday, October 2 through Sunday, October 4, 2026" and links family.wsu.edu         | `retrieval.ts` (keyword "parents weekend"), `butch.ts` |
-| Question is below the threshold | "How do I get a refund on my parking permit?" → "I'd never guess", links only to `*.wsu.edu` pages, first one Transportation Services | `fallback.ts` `pickOffice()`                           |
+| Scenario                        | What happens                                                                                                                  | Code                                                   |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Question meets the threshold    | "When is Parents Weekend Fall 2026?" → reply has "Friday, October 2 through Sunday, October 4, 2026" and links family.wsu.edu | `retrieval.ts` (keyword "parents weekend"), `butch.ts` |
+| Question is below the threshold | "How do I appeal a parking citation?" → "I'd never guess", links only to `*.wsu.edu` pages, first one Transportation Services | `fallback.ts` `pickOffice()`                           |
 
 - **Also tested by:** `app.test.ts` ("US-02 S1/S2"); `butch.test.ts` (with no match, DeepSeek is
   asked with no facts and its `NO_ANSWER` becomes the fallback; offline goes straight to the
   fallback); `deepseekResponder.test.ts` (`NO_ANSWER` counts as not answered);
-  `retrieval.test.ts` (parking scores below 0.6).
+  `retrieval.test.ts` (citation appeals score below 0.6). The scenario used to ask about
+  parking permit refunds; Sprint 3 added parking permits to the knowledge base, so it now asks
+  about something still not covered.
 - **Offline only:** the e2e suite runs offline, so this scenario always falls back there. With
   DeepSeek, a below-threshold WSU question may get a general-knowledge answer instead.
 - **"Working link":** by default the step checks the link format (https, wsu.edu). Set
@@ -59,7 +61,7 @@ what must be true. Each line matches one function in `e2e/steps/` by its text.
 | Scenario              | Pinned time                | What happens                                                                            |
 | --------------------- | -------------------------- | --------------------------------------------------------------------------------------- |
 | Dining hall is open   | Mon Sept 21, 2026 12:00 PM | "Southside Café: open right now, closing at 9:00 PM today"                              |
-| Dining hall is closed | Tue Sept 22, 2026 12:00 AM | "Southside Café: closed right now" + "Mon–Fri 7:30 AM–9:00 PM; Sat–Sun 8:30 AM–9:00 PM" |
+| Dining hall is closed | Tue Sept 22, 2026 12:00 AM | "Southside Café: closed right now" + "Mon–Fri 7:30 AM–9:00 PM; Sat–Sun 8:30 AM–7:30 PM" |
 
 - **Code:** `liveStatus.ts` `describeHours()` and `lib/pullmanTime.ts`.
 - **Updated from the draft:** real hours (7:30 AM–9:00 PM) instead of 7 AM–8 PM. The step
@@ -104,11 +106,18 @@ what must be true. Each line matches one function in `e2e/steps/` by its text.
 | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Chat interface displays WSU colors             | While Butch is typing: the header is crimson `rgb(166,15,45)` with a gray `rgb(77,77,77)` border; the typing indicator shows "Butch is typing" with a mascot in `data-state="thinking"` |
 | Avatar animates while a response is generating | Header mascot is `thinking` while waiting, then back to `idle` once the reply shows                                                                                                     |
+| Butch reacts to what the question is about     | Pizza question → `eat` pose and a 🍕 badge; Chinook gym → `lift` and 🏋️; "I got in!" → `happy` and 😄; "I'm so stressed" → `sad` and 😢 (on the reply bubble and the header)            |
 
 - **How it waits:** the step slows `/api/chat` down by 1.5 s (`chat.slowDownReplies()`), so the
   "typing" state is visible long enough to check.
 - **Code:** `MascotAvatar.tsx` (`state` prop, `motion-safe:animate-butch-bob`),
   `TypingIndicator.tsx`, `Header.tsx`, `index.css` tokens.
+- **Reactions (Sprint 3):** the server picks a pose from the student's mood first
+  (`moodPose()`: first-person bad news → `sad`, good news → `happy`), then the topic
+  (`poseFor()` by category, or `topicPose()` from the question's words when DeepSeek answers
+  without a knowledge entry). Each pose has an emoji (`client/src/components/reactions.ts`)
+  shown as a badge on the reply bubble (`data-testid="butch-reaction"`, `aria-hidden`) and in
+  the stage caption. Unit tests: `butch.test.ts`, `smallTalk.test.ts`, `App.test.tsx`.
 - **Gaps:** the mascot is placeholder art. The test checks the _state_, not the drawing, so it
   keeps passing when real art or Lottie animations replace it.
 

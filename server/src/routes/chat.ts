@@ -74,6 +74,7 @@ export function chatRouter({
       kind: reply.kind,
       sources: reply.sources,
       pose: reply.pose,
+      generalKnowledge: reply.generalKnowledge,
     };
     res.json(body);
   });

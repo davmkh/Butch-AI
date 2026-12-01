@@ -21,8 +21,19 @@ describe('smallTalk', () => {
     ['how do you work', 'point'],
     ['what can you do', 'point'],
     ['bye!', 'wave'],
+    ['you rock butch', 'happy'],
+    ['I got in!', 'happy'],
+    ['I aced my final', 'happy'],
+    ["I'm so stressed", 'sad'],
+    ['feeling kinda homesick', 'sad'],
   ] as const)('%s -> %s', (message, pose) => {
     expect(smallTalk(message)?.pose).toBe(pose);
+  });
+
+  it('points a sad student to counseling, gently', () => {
+    const reply = smallTalk("I'm sad");
+    expect(reply?.sources[0]?.url).toBe('https://cougarhealth.wsu.edu/counseling/');
+    expect(reply?.text).not.toMatch(/go cougs/i);
   });
 
   it('leaves real questions for the knowledge base, even with a greeting in front', () => {

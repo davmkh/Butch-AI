@@ -59,7 +59,7 @@ describe('POST /api/chat', () => {
 
   it('US-02 S2: falls back with a WSU help link instead of guessing', async () => {
     const { app } = await buildTestApp();
-    const { body } = await ask(app, 'How do I get a refund on my parking permit?');
+    const { body } = await ask(app, 'How do I appeal a parking citation?');
     expect(body.kind).toBe('fallback');
     expect(body.pose).toBe('shrug');
     expect(body.reply).toContain('never guess on you');
@@ -79,7 +79,7 @@ describe('POST /api/chat', () => {
     const { app } = await buildTestApp({ now: pullman('2026-09-22 00:00') });
     const { body } = await ask(app, 'Is Southside open right now?');
     expect(body.reply).toContain('Southside Café: closed right now');
-    expect(body.reply).toContain('Mon–Fri 7:30 AM–9:00 PM; Sat–Sun 8:30 AM–9:00 PM');
+    expect(body.reply).toContain('Mon–Fri 7:30 AM–9:00 PM; Sat–Sun 8:30 AM–7:30 PM');
   });
 
   it('US-04 S1: gives the drop deadline from the current semester when it is still ahead', async () => {
@@ -123,7 +123,8 @@ describe('POST /api/chat', () => {
     const [question, reply] = await store.recentMessages(body.conversationId, 10);
 
     expect(question).toMatchObject({ role: 'user', text: 'Tell me about campus life' });
-    expect(reply).toMatchObject({ role: 'butch', kind: 'answer', entryIds: ['campus-life'] });
+    expect(reply).toMatchObject({ role: 'butch', kind: 'answer' });
+    expect(reply?.entryIds).toContain('campus-life');
     expect(reply?.createdAt).toBeInstanceOf(Date);
     for (const message of [question, reply]) {
       expect(Object.keys(message ?? {}).sort()).toEqual(

@@ -1,14 +1,17 @@
 import type { ButchPose, ReplyKind, SourceLink } from '@butch/shared';
 import { liveStatus } from '../knowledge/liveStatus.ts';
-import { search } from '../knowledge/retrieval.ts';
+import { search, type ScoredEntry } from '../knowledge/retrieval.ts';
 import type { OfficesFile } from '../knowledge/schema.ts';
 import { pullmanClock } from '../lib/pullmanTime.ts';
 import { DeepSeekApiError } from '../responders/deepseekResponder.ts';
 import type { GroundedFact, HistoryTurn, Responder, ResponderResult } from '../responders/types.ts';
-import { poseFor } from '../responders/voice.ts';
+import { moodPose, poseFor, topicPose } from '../responders/voice.ts';
 import type { Store } from '../store/types.ts';
 import { buildFallback } from './fallback.ts';
 import { smallTalk } from './smallTalk.ts';
+
+/** Below the confidence threshold but close enough to hand DeepSeek as context. */
+const RELATED_MIN_SCORE = 0.45;
 
 export interface ButchReply {
   text: string;
@@ -18,6 +21,8 @@ export interface ButchReply {
   pose: ButchPose;
   /** Knowledge entries the answer was based on (empty for fallbacks and general-knowledge answers). */
   entryIds: string[];
+  /** Answered from the AI's general knowledge, not verified facts (T-46). */
+  generalKnowledge: boolean;
 }
 
 export interface ButchOptions {
@@ -45,7 +50,7 @@ export class Butch {
   private readonly options: Required<ButchOptions>;
 
   constructor(options: ButchOptions) {
-    this.options = { maxFacts: 3, logger: console, ...options };
+    this.options = { maxFacts: 4, logger: console, ...options };
   }
 
   get responderName(): Responder['name'] {
@@ -56,19 +61,26 @@ export class Butch {
     const { store, confidenceThreshold, maxFacts } = this.options;
 
     const chat = smallTalk(question);
-    if (chat) return { ...chat, kind: 'answer', entryIds: [] };
+    if (chat) return { ...chat, kind: 'answer', entryIds: [], generalKnowledge: false };
 
-    const matches = search(await store.listKnowledge(), question, {
+    const found = search(await store.listKnowledge(), question, {
       limit: maxFacts,
       today: pullmanClock(now).isoDate,
-    }).filter((match) => match.score >= confidenceThreshold);
-
-    if (matches.length === 0) return this.answerWithoutFacts(question, history, now);
-
-    const facts: GroundedFact[] = matches.map((match) => ({
+    });
+    const toFact = (match: ScoredEntry): GroundedFact => ({
       ...match,
       liveStatus: liveStatus(match.entry, now),
-    }));
+    });
+    const matches = found.filter((match) => match.score >= confidenceThreshold);
+
+    if (matches.length === 0) {
+      // Not confident, but close matches ("Who is the president of Pike?" half-matches the
+      // Pike entry) still give DeepSeek something real to work from.
+      const related = found.filter((match) => match.score >= RELATED_MIN_SCORE).slice(0, 3);
+      return this.answerWithoutFacts(question, history, now, related.map(toFact));
+    }
+
+    const facts: GroundedFact[] = matches.map(toFact);
 
     const result = await this.respond({ question, history, facts, now });
     if (!result.answered) return this.fallback(question);
@@ -76,9 +88,11 @@ export class Butch {
     return {
       text: result.text,
       kind: 'answer',
-      sources: uniqueLinks(facts),
-      pose: poseFor(facts[0]!.entry.category),
+      // Links from the best matches only: "Sigma Chi" shouldn't cite Chi Sigma Alpha's page.
+      sources: uniqueLinks(facts.filter((f) => f.score >= facts[0]!.score - 0.01)),
+      pose: moodPose(question) ?? poseFor(facts[0]!.entry.category),
       entryIds: facts.map((f) => f.entry.id),
+      generalKnowledge: false,
     };
   }
 
@@ -95,22 +109,24 @@ export class Butch {
   }
 
   /**
-   * Nothing in the knowledge base matched, so DeepSeek answers from general WSU
-   * knowledge, or declines (off-topic) and Butch falls back. The offline
-   * responder has nothing to say without facts, and a failed API call isn't
-   * worth an offline backup either, so both go straight to the fallback.
+   * Nothing in the knowledge base matched confidently, so DeepSeek answers from the
+   * closely related entries (if any) and general WSU knowledge, or declines
+   * (off-topic) and Butch falls back. The offline responder can't tell whether a
+   * half-match answers the question, and a failed API call isn't worth an offline
+   * backup either, so both go straight to the fallback.
    */
   private async answerWithoutFacts(
     question: string,
     history: HistoryTurn[],
     now: Date,
+    related: GroundedFact[],
   ): Promise<ButchReply> {
     const { responder, offices, logger } = this.options;
     if (responder.name === 'offline') return this.fallback(question);
 
     let result: ResponderResult;
     try {
-      result = await responder.respond({ question, history, facts: [], now });
+      result = await responder.respond({ question, history, facts: related, now });
     } catch (error) {
       const detail =
         error instanceof DeepSeekApiError ? `${error.status} ${error.name}` : String(error);
@@ -119,13 +135,19 @@ export class Butch {
     }
     if (!result.answered) return this.fallback(question);
 
+    // Point to the related entries' sources first, then to where the student can double-check.
+    const sources = [...uniqueLinks(related), ...buildFallback(question, offices).sources];
     return {
       text: result.text,
       kind: 'answer',
-      // Not from the knowledge base, so point to where the student can double-check.
-      sources: buildFallback(question, offices).sources,
-      pose: 'point',
-      entryIds: [],
+      sources: [...new Map(sources.map((s) => [s.url, s])).values()].slice(0, 3),
+      pose:
+        moodPose(question) ??
+        topicPose(question) ??
+        (related[0] ? poseFor(related[0].entry.category) : 'point'),
+      entryIds: related.map((f) => f.entry.id),
+      // With related entries the answer has verified facts to stand on; without, it's general knowledge.
+      generalKnowledge: related.length === 0,
     };
   }
 
@@ -133,8 +155,10 @@ export class Butch {
     return {
       ...buildFallback(question, this.options.offices),
       kind: 'fallback',
-      pose: 'shrug',
+      // Still sympathetic when the student shared bad news ("I failed my midterm...").
+      pose: moodPose(question) === 'sad' ? 'sad' : 'shrug',
       entryIds: [],
+      generalKnowledge: false,
     };
   }
 }

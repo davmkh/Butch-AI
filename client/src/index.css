@@ -28,6 +28,8 @@
   --animate-butch-wave: butch-wave 0.45s ease-in-out infinite alternate;
   --animate-butch-flex: butch-flex 0.8s ease-in-out infinite;
   --animate-butch-shrug: butch-shrug 1.6s ease-in-out infinite;
+  --animate-butch-lift: butch-lift 1.2s ease-in-out infinite;
+  --animate-butch-droop: butch-droop 2.4s ease-in-out infinite;
   --animate-butch-talk: butch-talk 0.18s ease-in-out 10 alternate;
 
   @keyframes butch-bounce {
@@ -80,6 +82,26 @@
     }
     30% {
       transform: translateY(-5px);
+    }
+  }
+
+  @keyframes butch-lift {
+    0%,
+    100% {
+      transform: translateY(0) scaleY(1);
+    }
+    50% {
+      transform: translateY(5px) scaleY(0.96);
+    }
+  }
+
+  @keyframes butch-droop {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(3px);
     }
   }
 

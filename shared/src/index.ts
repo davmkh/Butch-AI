@@ -31,7 +31,9 @@ export type ReplyKind = 'answer' | 'fallback';
 
 /**
  * How Butch's avatar acts out a reply (US-06). The server picks one per reply
- * from what the reply is about, e.g. `flex` for sports and `shrug` for a fallback.
+ * from what the reply is about, e.g. `eat` (a pizza slice) for dining, `lift`
+ * (a barbell) for the Rec, and `shrug` for a fallback, or from the student's
+ * mood: `happy` for good news, `sad` for bad news.
  * `thinking` is only used by the client while a reply is on its way.
  */
 export const BUTCH_POSES = [
@@ -44,6 +46,10 @@ export const BUTCH_POSES = [
   'study',
   'shrug',
   'thumbsup',
+  'eat',
+  'lift',
+  'happy',
+  'sad',
 ] as const;
 export type ButchPose = (typeof BUTCH_POSES)[number];
 
@@ -55,6 +61,11 @@ export interface ChatResponse {
   kind: ReplyKind;
   sources: SourceLink[];
   pose: ButchPose;
+  /**
+   * True when the answer came from the AI's general WSU knowledge because no
+   * verified knowledge-base entry matched (T-46). The app labels these replies.
+   */
+  generalKnowledge: boolean;
 }
 
 // ---------------------------------------------------------------------------

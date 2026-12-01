@@ -40,7 +40,7 @@ with `npm test`; Gherkin scenarios run with `npm run e2e`.
 | US-03 | `03-dining-hours.feature`         | Passing (hours updated to real Southside times)                        |
 | US-04 | `04-academic-deadline.feature`    | Passing ("passed" scenario moved to week 5 to match the real calendar) |
 | US-05 | `05-quick-prompts.feature`        | Passing                                                                |
-| US-06 | `06-theme-and-mascot.feature`     | Passing (placeholder mascot art)                                       |
+| US-06 | `06-theme-and-mascot.feature`     | Passing (reaction poses and emoji added in sprint 3)                   |
 | US-07 | `07-rate-responses.feature`       | Passing                                                                |
 | US-08 | `08-conversation-logs.feature`    | @todo: needs admin log review screen                                   |
 | US-09 | `09-knowledge-base-admin.feature` | @todo: needs admin interface                                           |

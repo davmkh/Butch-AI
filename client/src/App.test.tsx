@@ -97,6 +97,10 @@ describe('FR-04 / US-06: typing indicator and mascot animation', () => {
     await waitFor(() => expect(headerAvatar).toHaveAttribute('data-pose', 'thumbsup'));
     const [, reply] = within(screen.getByRole('log')).getAllByTestId('butch-avatar');
     expect(reply).toHaveAttribute('data-pose', 'thumbsup');
+    // The reaction emoji badge on each Butch bubble matches the pose, and stays hidden from screen readers.
+    const badges = within(screen.getByRole('log')).getAllByTestId('butch-reaction');
+    expect(badges.at(-1)).toHaveTextContent('👍');
+    expect(badges.at(-1)).toHaveAttribute('aria-hidden', 'true');
   });
 });
 
@@ -119,6 +123,7 @@ describe('US-02: sources and fallback links', () => {
           reply: "I'd rather not guess!",
           kind: 'fallback',
           pose: 'shrug',
+          generalKnowledge: false,
           sources: [
             {
               label: 'Transportation Services: Contact',
@@ -133,6 +138,36 @@ describe('US-02: sources and fallback links', () => {
 
     expect(await within(log).findByText('Where to get help')).toBeInTheDocument();
     expect(within(log).getByRole('link', { name: /Transportation Services/ })).toBeInTheDocument();
+  });
+
+  it('marks answers from general AI knowledge as not verified (T-46)', async () => {
+    mockServer.use(
+      http.post('*/api/chat', () =>
+        HttpResponse.json({
+          conversationId: 'c1',
+          messageId: crypto.randomUUID(),
+          reply: 'WSU has six campuses!',
+          kind: 'answer',
+          pose: 'point',
+          generalKnowledge: true,
+          sources: [{ label: 'Washington State University', url: 'https://wsu.edu/' }],
+        }),
+      ),
+    );
+    const { user, input, log } = setup();
+    await user.type(input, 'How many campuses does WSU have?{Enter}');
+
+    expect(await within(log).findByTestId('general-knowledge-note')).toHaveTextContent(
+      /general AI knowledge/,
+    );
+    expect(within(log).getByText('Check with')).toBeInTheDocument();
+  });
+
+  it('shows no general-knowledge note on verified answers', async () => {
+    const { user, input, log } = setup();
+    await user.type(input, 'When are finals?{Enter}');
+    await within(log).findByRole('link', { name: /WSU Academic Calendar/ });
+    expect(within(log).queryByTestId('general-knowledge-note')).not.toBeInTheDocument();
   });
 });
 

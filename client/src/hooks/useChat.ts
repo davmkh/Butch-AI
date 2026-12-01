@@ -14,6 +14,8 @@ export interface ChatMessage {
   sources?: SourceLink[];
   /** How Butch's avatar acts out this message. */
   pose?: ButchPose;
+  /** From the AI's general knowledge, not a verified WSU fact (T-46). */
+  generalKnowledge?: boolean;
   /** The server's ID for this reply. Only replies with one can be rated. */
   serverId?: string;
   rating?: Rating;
@@ -67,6 +69,7 @@ export function useChat(api: ButchApi) {
           text: res.reply,
           sources: res.sources,
           pose: res.pose,
+          generalKnowledge: res.generalKnowledge,
           serverId: res.messageId,
         };
       } catch (error) {

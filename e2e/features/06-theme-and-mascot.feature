@@ -15,3 +15,15 @@ Feature: WSU theme and Butch typing animation
     When Butch is generating a response
     Then the Butch avatar switches to its "typing" animation or image
     And the avatar returns to its default state once the response is displayed
+
+  Scenario Outline: Butch reacts to what the question is about
+    Given I load the Butch chatbot page
+    When the user asks "<question>"
+    Then Butch's reply shows his "<pose>" reaction with a <emoji> emoji
+
+    Examples:
+      | question                    | pose  | emoji |
+      | Where can I get pizza?      | eat   | 🍕    |
+      | Is the Chinook gym open?    | lift  | 🏋️    |
+      | I got in!                   | happy | 😄    |
+      | I'm so stressed             | sad   | 😢    |
