@@ -31,6 +31,8 @@ export interface ScoredEntry {
 const WEAK_MATCH_WEIGHT = 0.4;
 /** A typo-corrected word counts slightly less, so an exact match wins a tie. */
 const TYPO_MATCH_WEIGHT = 0.9;
+/** Same words as a closer title match, but out of order or in a longer name ("Chi Sigma" vs "Sigma Chi"). */
+const PHRASE_MISS_WEIGHT = 0.95;
 
 /** Everything here is about WSU, so "wsu" and filler words don't help pick an entry. */
 const STOPWORDS = new Set(
@@ -239,6 +241,13 @@ function indexFor(entries: KnowledgeEntry[]): Index {
 // Search
 // ---------------------------------------------------------------------------
 
+/** Questions about dates: "when", "what day", a break or weekend, a deadline, or a year. */
+const WHEN_QUESTION =
+  /\b(when|date|dates|day|days|start|starts|begin|begins|end|ends|until|deadline|break|weekend|weekends|20\d\d)\b/i;
+
+/** Words to ignore when checking whether a title is exactly the name asked about. */
+const TITLE_FILLER = new Set(['fraternity', 'sorority', 'inc', 'national', 'international', 'at']);
+
 export interface SearchOptions {
   limit?: number;
   /** Pullman's current date ("YYYY-MM-DD"). Breaks ties toward the nearest date, e.g. this semester's drop deadline over next semester's. */
@@ -256,12 +265,30 @@ export function search(
   if (topicWords.length === 0) return [];
   const asksAboutHours = topicWords.length < allWords.length;
 
-  // Tie-breakers: entries with hours for "is X open?" questions, then the nearest date.
+  // Tie-breakers, in order:
+  //  1. The title *is* the question's words ("Kappa Delta" over "Kappa Delta Chi"), then
+  //     has them in the same order ("Sigma Chi" over "Chi Sigma Alpha").
+  //  2. A question about *when* prefers dated entries ("When is spring break?" wants the
+  //     date, not a year overview); any other question prefers general ones ("Who is the
+  //     president?" is not about Presidents Day).
+  //  3. Entries with hours for "is X open?" questions.
+  //  4. The nearest date.
+  // (1) is for names, so it's skipped for "when" questions, where the nearest date matters more.
+  const asksWhen = WHEN_QUESTION.test(question);
+  const phrase = ` ${topicWords.map(({ word }) => word).join(' ')} `;
+  const phraseRank = (entry: KnowledgeEntry): number => {
+    if (asksWhen || topicWords.length < 2) return 2;
+    const title = ` ${tokenize(entry.title)
+      .filter((word) => !TITLE_FILLER.has(word))
+      .join(' ')} `;
+    return title === phrase ? 0 : title.includes(phrase) ? 1 : 2;
+  };
+  const datedRank = (entry: KnowledgeEntry) => (Boolean(entry.date) === asksWhen ? 0 : 1);
   const hoursRank = (entry: KnowledgeEntry) => (asksAboutHours && entry.hours ? 0 : 1);
   const distanceFromToday = (entry: KnowledgeEntry) =>
     today && entry.date ? Math.abs(daysBetween(today, entry.date)) : 0;
 
-  return index.entries
+  const scored = index.entries
     .map(({ entry, strong, weak }) => {
       const points = topicWords.reduce(
         (sum, { word, weight }) =>
@@ -270,10 +297,21 @@ export function search(
       );
       return { entry, score: points / topicWords.length };
     })
-    .filter((result) => result.score > 0)
+    .filter((result) => result.score > 0);
+
+  // When some title matches the phrase better, the others count a little less, so "Sigma
+  // Chi" answers about Sigma Chi alone instead of tying with "Chi Sigma Alpha".
+  const bestPhrase = Math.min(...scored.map((r) => phraseRank(r.entry)));
+  if (bestPhrase < 2) {
+    for (const r of scored) if (phraseRank(r.entry) > bestPhrase) r.score *= PHRASE_MISS_WEIGHT;
+  }
+
+  return scored
     .sort(
       (a, b) =>
         b.score - a.score ||
+        phraseRank(a.entry) - phraseRank(b.entry) ||
+        datedRank(a.entry) - datedRank(b.entry) ||
         hoursRank(a.entry) - hoursRank(b.entry) ||
         distanceFromToday(a.entry) - distanceFromToday(b.entry),
     )

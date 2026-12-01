@@ -2,6 +2,7 @@ import type { Rating, SourceLink } from '@butch/shared';
 import type { ChatMessage } from '../hooks/useChat.ts';
 import { ExternalLinkIcon } from './icons.tsx';
 import { MascotAvatar } from './MascotAvatar.tsx';
+import { REACTION_EMOJI } from './reactions.ts';
 import { RatingButtons } from './RatingButtons.tsx';
 
 interface MessageBubbleProps {
@@ -27,7 +28,17 @@ export function MessageBubble({ message, onRate }: MessageBubbleProps) {
   const isError = message.kind === 'error';
   return (
     <div className="flex items-end gap-2" data-testid="message" data-role="butch">
-      <MascotAvatar size="sm" pose={message.pose} />
+      <span className="relative shrink-0">
+        <MascotAvatar size="sm" pose={message.pose} />
+        {/* The reaction emoji is decorative: the reply text carries the meaning. */}
+        <span
+          aria-hidden="true"
+          data-testid="butch-reaction"
+          className="absolute -right-1.5 -bottom-1 text-sm leading-none"
+        >
+          {REACTION_EMOJI[message.pose ?? 'idle']}
+        </span>
+      </span>
       <div
         className={`max-w-[85%] rounded-2xl rounded-bl-md border bg-white px-4 py-3 shadow-sm ${
           isError ? 'border-wsu-crimson' : 'border-wsu-black-30'
@@ -37,9 +48,24 @@ export function MessageBubble({ message, onRate }: MessageBubbleProps) {
           <span className="sr-only">Butch said: </span>
           {message.text}
         </p>
+        {message.generalKnowledge && (
+          <p
+            data-testid="general-knowledge-note"
+            className="mt-2 rounded-md bg-wsu-surface px-2 py-1 text-xs text-wsu-gray"
+          >
+            Not from Butch’s verified WSU facts: this answer comes from general AI knowledge.
+            Double-check it with the link below.
+          </p>
+        )}
         {message.sources && message.sources.length > 0 && (
           <SourceList
-            heading={message.kind === 'fallback' ? 'Where to get help' : 'Sources'}
+            heading={
+              message.kind === 'fallback'
+                ? 'Where to get help'
+                : message.generalKnowledge
+                  ? 'Check with'
+                  : 'Sources'
+            }
             sources={message.sources}
           />
         )}

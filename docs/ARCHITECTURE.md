@@ -139,7 +139,7 @@ A student types **"Is Southside open right now?"** at noon on a Monday and press
      so both score 1.0. Every other entry scores 0.
 9. **Live status:** it's Monday 12:00 PM in Pullman. Southside Café's Monday hours are
    7:30 AM–9:00 PM, so: _"Southside Café: open right now, closing at 9:00 PM today. Regular
-   hours: Mon–Fri 7:30 AM–9:00 PM; Sat–Sun 8:30 AM–9:00 PM."_
+   hours: Mon–Fri 7:30 AM–9:00 PM; Sat–Sun 8:30 AM–7:30 PM."_
 10. **Responder:**
     - **Offline** (no API key): returns the matching entries' text with the live status. Both
       Southside locations tied, so both are shown.
@@ -160,15 +160,14 @@ A student types **"Is Southside open right now?"** at noon on a Monday and press
 
 ### The fallback path
 
-"How do I get a refund on my parking permit?" → words `["refund", "parking", "permit"]`. Only
-"refund" matches anything (the Fall 2026 full-refund withdrawal entry), scoring 1/3 = 0.33,
-which is below 0.6. In offline mode (and in the e2e suite) Butch falls back right away. With
-DeepSeek, it's asked first with no facts; a refund policy is a detail it must not invent, so it
-says it doesn't have the latest and points to the office. A question that isn't about WSU at all
-("Who won the NFL game last night?") gets `NO_ANSWER` and the fallback. `pickOffice()` compares the
-words with each office's keywords: Transportation Services matches "parking" and "permit" (2),
-Financial Services matches "refund" (1), so the reply points to **Transportation Services** and
-the WSU homepage.
+"How do I appeal a parking citation?" → words `["appeal", "parking", "citation"]`. Only
+"parking" matches anything (the parking permit entries), scoring 1/3 = 0.33, which is below
+0.6. In offline mode (and in the e2e suite) Butch falls back right away. With DeepSeek, it's
+asked first with no facts; an appeal process is a detail it must not invent, so it says it
+doesn't have the latest and points to the office. A question that isn't about WSU at all
+("Who won the NFL game last night?") gets `NO_ANSWER` and the fallback. `pickOffice()` compares
+the words with each office's keywords: Transportation Services matches "parking" and "citation",
+so the reply points to **Transportation Services** and the WSU homepage.
 
 ---
 
@@ -614,12 +613,16 @@ because tests and accessibility depend on them:
 
 - **Accessible names**: text box label, "Send", "New conversation", "Thumbs up/down",
   "Suggested questions", "Conversation with Butch".
-- **`data-testid`** (`message`, `typing-indicator`, `butch-avatar`) and **`data-role`** /
+- **`data-testid`** (`message`, `typing-indicator`, `butch-avatar`, `butch-reaction`,
+  `general-knowledge-note`) and **`data-role`** /
   **`data-state`** attributes.
 - **`MascotAvatar`'s `state` and `pose` props.** `state` is `idle` / `thinking` (the typing
   tests use it via `data-state`). `pose` is what Butch acts out (`data-pose`): the server picks
-  one per reply (`poseFor()` in `server/src/responders/voice.ts`: sports → hype, Rec → flex,
-  deadlines and research → study, fallback → shrug). The art is one original SVG of Butch in
+  one per reply in `server/src/responders/voice.ts`: the student's mood first (`moodPose()`:
+  bad news → sad, good news → happy), then the topic (`poseFor()`: dining → eat (pizza slice),
+  Rec and Chinook → lift (barbell), sports → hype, deadlines and research → study; fallback →
+  shrug). Each pose has a reaction emoji in `client/src/components/reactions.ts`, shown as a
+  badge on the reply bubble and in the stage caption. The art is one original SVG of Butch in
   costume; `variant="head"` crops it for bubbles and the header, `variant="full"` shows him head
   to sneakers (the intro and `ButchStage`, the side panel on wide screens). To swap in Lottie
   animations later, change what it renders inside and keep both props.
@@ -698,9 +701,14 @@ per scenario: [SCENARIOS.md](SCENARIOS.md).
 
 - **Offline mode only repeats entries.** Without an API key, a reply is the matching entry's
   text word for word, wrapped in a Butch opener and sign-off (`voice.ts`).
-- **Only 56 verified facts.** Other WSU questions are answered from DeepSeek's general
-  knowledge, which isn't checked against a source and can be out of date or slightly off. Add
-  entries for anything important, or add web search limited to wsu.edu (see ROADMAP.md).
+- **295 verified facts** (Sprint 3 added calendars through 2030, Greek life with one entry
+  per chapter, clubs,
+  dining, recreation, housing, parking, jobs, aid, safety, IT, and campus offices). Other WSU
+  questions are answered from DeepSeek's general knowledge, which isn't checked against a
+  source and can be out of date or slightly off. Those replies come back with
+  `generalKnowledge: true` and the app labels them (T-46). When some entries come close
+  (score 0.45 to 0.6), DeepSeek gets them as context and their links lead the sources. Add entries for anything important,
+  or add web search limited to wsu.edu (see ROADMAP.md).
   Offline mode still falls back for anything not in the knowledge base.
 - **Every unmatched question costs an API call**, including off-topic ones, because DeepSeek is
   what decides they're off-topic. The chat rate limit caps this per IP.

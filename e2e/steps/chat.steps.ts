@@ -97,7 +97,7 @@ Then('Butch responds that Southside is currently closed', async ({ chat }) => {
 });
 
 Then('the response includes the times and days that Southside is open', async ({ chat }) => {
-  await expect(chat.lastReply).toContainText('Mon–Fri 7:30 AM–9:00 PM; Sat–Sun 8:30 AM–9:00 PM');
+  await expect(chat.lastReply).toContainText('Mon–Fri 7:30 AM–9:00 PM; Sat–Sun 8:30 AM–7:30 PM');
 });
 
 Then('Butch responds with a specific date for the deadline to drop classes', async ({ chat }) => {

@@ -52,11 +52,12 @@ Given('the knowledge base has information about Parents Weekend Fall 2026 dates'
   expect(entry).toMatchObject({ date: '2026-10-02', endDate: '2026-10-04' });
 });
 
-Given('the knowledge base has no information about parking permit refunds', async () => {
-  const mentionsParking = knowledgeBase.filter((e) =>
-    JSON.stringify(e).toLowerCase().includes('parking'),
-  );
-  expect(mentionsParking).toEqual([]);
+Given('the knowledge base has no information about appealing parking citations', async () => {
+  const mentionsAppeals = knowledgeBase.filter((e) => {
+    const text = JSON.stringify(e).toLowerCase();
+    return text.includes('citation') && text.includes('appeal');
+  });
+  expect(mentionsAppeals).toEqual([]);
 });
 
 Given('the knowledge base contains the academic school calendar', async () => {

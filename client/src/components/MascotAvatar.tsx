@@ -27,8 +27,9 @@ interface MascotAvatarProps {
 
 /**
  * Butch in costume (US-06): crimson jersey, gray pants, big cougar head. He
- * acts out each reply with a pose the server picks (a wave to say hi, a flex
- * for the Rec, a book for deadlines, a shrug when he can't answer).
+ * acts out each reply with a pose the server picks (a wave to say hi, a pizza
+ * slice for dining, a barbell for the Rec, a book for deadlines, a happy dance
+ * for good news, a teary face for bad news, a shrug when he can't answer).
  *
  * ORIGINAL ART, not the official Butch logo or costume photos (WSU
  * trademarks). One drawing serves both variants: `head` just crops the view.
@@ -80,12 +81,14 @@ export function MascotAvatar({
         >
           {!isHead && <Body />}
           {current === 'study' && <Book />}
+          {current === 'happy' && <Hearts />}
           <g
             className={animated && current === 'thinking' ? 'motion-safe:animate-butch-bob' : ''}
             style={ORIGIN_NECK}
           >
             <g transform={look.tilt ? `rotate(${look.tilt} 100 112)` : undefined}>
               <Head look={look} talking={talking} />
+              {current === 'sad' && <Tear />}
             </g>
           </g>
           <Arm side="left" elbow={arms.left[0]} hand={arms.left[1]} />
@@ -101,6 +104,8 @@ export function MascotAvatar({
               thumb={current === 'thumbsup'}
             />
           </g>
+          {current === 'eat' && <Pizza />}
+          {current === 'lift' && <Barbell />}
         </g>
       </svg>
     </span>
@@ -203,14 +208,58 @@ const ARMS: Record<ButchPose, ArmPose> = {
       [150, 116],
     ],
   },
+  // Pizza slice up to the mouth, other paw rubbing the tummy.
+  eat: {
+    left: [
+      [58, 160],
+      [90, 170],
+    ],
+    right: [
+      [156, 140],
+      [134, 106],
+    ],
+  },
+  // Barbell pressed overhead.
+  lift: {
+    left: [
+      [36, 82],
+      [44, 26],
+    ],
+    right: [
+      [164, 82],
+      [156, 26],
+    ],
+  },
+  // Paws clasped at the chest.
+  happy: {
+    left: [
+      [64, 164],
+      [94, 148],
+    ],
+    right: [
+      [136, 164],
+      [106, 148],
+    ],
+  },
+  // Arms hanging low.
+  sad: {
+    left: [
+      [66, 160],
+      [72, 190],
+    ],
+    right: [
+      [134, 160],
+      [128, 190],
+    ],
+  },
 };
 
 interface Look {
-  brows: 'neutral' | 'raised' | 'determined' | 'worried' | 'quizzical';
+  brows: 'neutral' | 'raised' | 'determined' | 'worried' | 'quizzical' | 'sad';
   eyes: 'open' | 'happy';
   /** Where the pupils point, in pixels from center. */
   gaze?: Point;
-  mouth: 'smile' | 'open' | 'o' | 'grin' | 'wavy';
+  mouth: 'smile' | 'open' | 'o' | 'grin' | 'wavy' | 'frown' | 'chew';
   blush?: boolean;
   /** Head tilt in degrees. */
   tilt?: number;
@@ -226,6 +275,10 @@ const LOOKS: Record<ButchPose, Look> = {
   study: { brows: 'neutral', eyes: 'open', gaze: [0, 4], mouth: 'smile' },
   shrug: { brows: 'worried', eyes: 'open', mouth: 'wavy', tilt: -7 },
   thumbsup: { brows: 'raised', eyes: 'happy', mouth: 'grin', blush: true },
+  eat: { brows: 'raised', eyes: 'happy', mouth: 'chew', blush: true },
+  lift: { brows: 'determined', eyes: 'open', gaze: [0, -4], mouth: 'grin' },
+  happy: { brows: 'raised', eyes: 'happy', mouth: 'open', blush: true },
+  sad: { brows: 'sad', eyes: 'open', gaze: [0, 4], mouth: 'frown', tilt: 5 },
 };
 
 /** Butch never really stands still. */
@@ -239,6 +292,10 @@ const BODY_MOTION: Record<ButchPose, string> = {
   study: '',
   shrug: 'motion-safe:animate-butch-shrug',
   thumbsup: 'motion-safe:animate-butch-bounce',
+  eat: 'motion-safe:animate-butch-bounce',
+  lift: 'motion-safe:animate-butch-lift',
+  happy: 'motion-safe:animate-butch-jump',
+  sad: 'motion-safe:animate-butch-droop',
 };
 
 // SVG transforms default to the top-left corner; these pivot on the right spot.
@@ -335,6 +392,51 @@ function Book() {
   );
 }
 
+/** A pepperoni slice held up to the mouth (dining). */
+function Pizza() {
+  return (
+    <g strokeLinejoin="round">
+      <path d="M108 98 L146 84 L140 120 Z" fill="#f4c542" stroke="#c98a1c" strokeWidth="2" />
+      <path d="M146 84 L140 120" stroke="#b5651d" strokeWidth="6" strokeLinecap="round" />
+      <circle cx="128" cy="96" r="3.5" fill={C.crimson} />
+      <circle cx="134" cy="106" r="3" fill={C.crimson} />
+      <circle cx="122" cy="103" r="2.5" fill={C.crimson} />
+    </g>
+  );
+}
+
+/** A barbell pressed overhead (the Rec and the Chinook). */
+function Barbell() {
+  return (
+    <g>
+      <path d="M18 26 L182 26" stroke={C.gray} strokeWidth="5" strokeLinecap="round" />
+      <rect x="18" y="10" width="10" height="32" rx="3" fill={C.ink} />
+      <rect x="30" y="14" width="7" height="24" rx="2" fill={C.gray} />
+      <rect x="172" y="10" width="10" height="32" rx="3" fill={C.ink} />
+      <rect x="163" y="14" width="7" height="24" rx="2" fill={C.gray} />
+    </g>
+  );
+}
+
+/** Little hearts floating up (good news). */
+function Hearts() {
+  const heart = 'M0 3 C0 -1 6 -1 6 3 C6 -1 12 -1 12 3 C12 8 6 11 6 13 C6 11 0 8 0 3 Z';
+  return (
+    <g fill={C.crimson}>
+      <path d={heart} transform="translate(30 30)" />
+      <path d={heart} transform="translate(160 20) scale(0.8)" />
+      <path d={heart} transform="translate(166 52) scale(0.6)" />
+    </g>
+  );
+}
+
+/** A teardrop under one eye (bad news). */
+function Tear() {
+  return (
+    <path d="M76 74 Q72 82 76 86 Q80 82 76 74 Z" fill="#6fb7e9" stroke="#3d8cc4" strokeWidth="1" />
+  );
+}
+
 function Head({ look, talking }: { look: Look; talking: boolean }) {
   const [gx, gy] = look.gaze ?? [0, 0];
   return (
@@ -416,6 +518,7 @@ const BROWS: Record<Look['brows'], string> = {
   determined: 'M72 42 L92 49 M128 42 L108 49',
   worried: 'M72 48 L92 42 M128 48 L108 42',
   quizzical: 'M72 46 Q82 43 92 46 M108 40 Q118 34 128 40',
+  sad: 'M72 44 Q82 46 92 40 M128 44 Q118 46 108 40',
 };
 
 function Mouth({ shape }: { shape: Look['mouth'] }) {
@@ -423,6 +526,16 @@ function Mouth({ shape }: { shape: Look['mouth'] }) {
   switch (shape) {
     case 'smile':
       return <path d="M88 95 Q100 105 112 95" {...line} />;
+    case 'frown':
+      return <path d="M88 103 Q100 94 112 103" {...line} />;
+    case 'chew':
+      // Cheek stuffed with pizza.
+      return (
+        <>
+          <path d="M88 96 Q100 104 112 96" {...line} />
+          <ellipse cx="114" cy="92" rx="5" ry="4" fill={C.fur} stroke={C.furDark} strokeWidth="1" />
+        </>
+      );
     case 'wavy':
       return <path d="M88 99 Q94 95 100 99 Q106 103 112 99" {...line} />;
     case 'o':

@@ -10,7 +10,7 @@ Feature: Fallback when Butch can't answer
     And will include a link to the actual Parents Weekend information website
 
   Scenario: Question is below the confidence threshold
-    Given the knowledge base has no information about parking permit refunds
-    When the user asks "How do I get a refund on my parking permit?"
+    Given the knowledge base has no information about appealing parking citations
+    When the user asks "How do I appeal a parking citation?"
     Then Butch responds with a fallback message instead of guessing
     And the response includes at least one working link to a WSU help resource

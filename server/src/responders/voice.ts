@@ -76,18 +76,66 @@ const POSE_BY_CATEGORY: Record<Category, ButchPose> = {
   admissions: 'point',
   athletics: 'hype',
   'campus-life': 'hype',
-  dining: 'thumbsup',
+  dining: 'eat',
   events: 'hype',
   health: 'point',
   housing: 'point',
   library: 'study',
-  recreation: 'flex',
+  recreation: 'lift',
   research: 'study',
   services: 'point',
 };
 
 export function poseFor(category: Category): ButchPose {
   return POSE_BY_CATEGORY[category];
+}
+
+/**
+ * The student's mood beats the topic: bad news gets a sympathetic face, good
+ * news gets a happy one. Phrased as first-person news ("I failed", "I got
+ * in") so ordinary questions like "has the deadline passed?" don't trigger it.
+ */
+const SAD_NEWS =
+  /\b(i|im|i am|ive|i have|i just|i feel|feeling|so|really|super)\b.{0,20}\b(fail(ed|ing)?|flunk(ed|ing)?|stress(ed)?|sad|upset|homesick|lonely|anxious|depressed|overwhelmed|rejected|denied|waitlisted|missed|broke|struggling|worried|scared|lost|crying|bombed)\b|\b(bad (day|grade|news)|didnt get in|did not get in)\b/;
+const GOOD_NEWS =
+  /\b(i|im|i am|ive|i have|i just|we|so|finally)\b.{0,20}\b(got (in|accepted|admitted|the job|an internship|a scholarship)|accepted|admitted|aced|passed|excited|graduating|stoked|pumped)\b|\b(best day|good news|great news|i love (it|this|wsu|you|pullman))\b/;
+
+/** Common words for each kind of pose, for answers that don't come from a knowledge entry. */
+const TOPIC_POSES: [RegExp, ButchPose][] = [
+  [
+    /\b(pizza|food|eat|eating|hungry|lunch|dinner|breakfast|brunch|snack|coffee|ice cream|dining|meal|burger|tacos?|restaurant|cafe|starving)\b/,
+    'eat',
+  ],
+  [
+    /\b(gym|rec|src|chinook|work ?out|lift(ing)?|weights?|fitness|exercise|swim(ming)?|pool|climb(ing)?|intramurals?|yoga|treadmill|bench)\b/,
+    'lift',
+  ],
+  [
+    /\b(football|basketball|baseball|volleyball|soccer|game ?day|tickets?|stadium|apple cup|cougs? game)\b/,
+    'hype',
+  ],
+  [
+    /\b(study|studying|exam|finals?|class(es)?|library|tutor(ing)?|homework|deadline|register|registration)\b/,
+    'study',
+  ],
+];
+
+function clean(text: string): string {
+  return text.toLowerCase().replace(/['’]/g, '');
+}
+
+/** "sad" or "happy" when the question shares bad or good news, otherwise undefined. */
+export function moodPose(question: string): ButchPose | undefined {
+  const text = clean(question);
+  if (SAD_NEWS.test(text)) return 'sad';
+  if (GOOD_NEWS.test(text)) return 'happy';
+  return undefined;
+}
+
+/** A pose from the question's words alone, for answers without a knowledge entry. */
+export function topicPose(question: string): ButchPose | undefined {
+  const text = clean(question);
+  return TOPIC_POSES.find(([pattern]) => pattern.test(text))?.[1];
 }
 
 /** A small, stable hash so the same text always picks the same line. */

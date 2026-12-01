@@ -24,6 +24,7 @@ interface Intent {
   pattern: RegExp;
   pose: ButchPose;
   replies: string[];
+  sources?: SourceLink[];
 }
 
 const INTENTS: Intent[] = [
@@ -65,12 +66,45 @@ const INTENTS: Intent[] = [
   },
   {
     pattern:
-      /^(thanks+|thank you+( so much| very much)?|thx|ty|tysm|appreciate (it|you)|you rock|youre the best|awesome|nice|perfect|cool)$/,
+      /^(thanks+|thank you+( so much| very much)?|thx|ty|tysm|appreciate (it|you)|awesome|nice|perfect|cool)$/,
     pose: 'thumbsup',
     replies: [
       'Anytime, Coug! That’s what I’m here for. Go Cougs! 🐾',
       'You got it! Come back anytime, I’ll be right here bleeding crimson.',
       'Aww, happy to help! Anything else? I’ve got energy for DAYS!',
+    ],
+  },
+  {
+    pattern:
+      /^(you rock|youre (the best|awesome|amazing)|i love you|love you|ily|best mascot( ever)?)$/,
+    pose: 'happy',
+    replies: [
+      'AWW, stop it, you’re gonna make me blush through all this fur! You’re the best too, Coug! 🐾',
+      'That just made my whole day! Cougs take care of Cougs. Go Cougs!',
+    ],
+  },
+  {
+    pattern:
+      /^(i (just )?(got|was) (in|accepted|admitted)( to wsu)?|i got into wsu|im (officially )?a coug( now)?|i passed( my (exam|test|class|final|midterm))?|i aced (it|my (exam|test|final|midterm))|i got (the job|an internship|a scholarship))$/,
+    pose: 'happy',
+    replies: [
+      'WOOHOO!!! That’s HUGE, Coug! I’m doing a happy dance right now. So proud of you! 🐾',
+      'YES YES YES! Look at you go! Crimson-and-gray proud of you, Coug!',
+    ],
+  },
+  {
+    pattern:
+      /^(im|i am|i feel|feeling)( so| really| super| kinda| kind of| a (bit|little))? (sad|stressed( out)?|homesick|lonely|down|anxious|overwhelmed|burnt out|burned out|having a (bad|rough) (day|week))$/,
+    pose: 'sad',
+    replies: [
+      'Aw, Coug, I’m sorry. That’s a lot to carry, and you don’t have to carry it alone. Cougar Health’s counseling service (CAPS) is there for students, and talking to a friend, RA, or advisor helps too. I’m rooting for you. 🐾',
+      'Sending you the biggest cougar hug, Coug. Rough days happen to everyone on the Palouse. If it keeps weighing on you, CAPS at Cougar Health is there to help. You’ve got people here.',
+    ],
+    sources: [
+      {
+        label: 'Cougar Health: Counseling and Psychological Services',
+        url: 'https://cougarhealth.wsu.edu/counseling/',
+      },
     ],
   },
   {
@@ -132,5 +166,5 @@ export function smallTalk(message: string): SmallTalkReply | undefined {
   }
   const intent = INTENTS.find(({ pattern }) => pattern.test(text));
   if (!intent) return undefined;
-  return { text: pick(intent.replies, text), pose: intent.pose, sources: [] };
+  return { text: pick(intent.replies, text), pose: intent.pose, sources: intent.sources ?? [] };
 }
