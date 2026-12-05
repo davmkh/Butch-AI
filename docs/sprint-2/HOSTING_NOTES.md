@@ -37,6 +37,36 @@ protection and Dependabot). The **unverified** list at the end of this file is s
 
 The sections below describe `main` as it was on Oct 28, with notes on what the deploy branch changed.
 
+## Custom domain (Dec 4)
+
+The site is also at https://butchai.online and https://www.butchai.online. Both serve the same
+Railway service as https://butch-ai-production.up.railway.app, which still works. Checked from
+outside on 2026-12-04: `/api/health` on both returns `{"status":"ok","responder":"deepseek","storage":"postgres"}`,
+the home page loads, `http://` redirects to `https://`, the certificate is Let's Encrypt (issued by
+Railway), and a chat request gets a reply.
+
+- **Registrar:** Hostinger. Its nameservers point to Cloudflare (`henrik.ns.cloudflare.com`,
+  `peaches.ns.cloudflare.com`), the same setup as our other projects' domains. Hostinger only allows
+  nameserver changes after the registrant email is verified.
+- **DNS (Cloudflare, Free plan):** all records are **DNS only** (grey cloud), so traffic goes straight
+  to Railway and Railway issues the TLS certificates.
+
+  | Type  | Name                  | Value                                                          |
+  | ----- | --------------------- | -------------------------------------------------------------- |
+  | CNAME | `@`                   | `1apctgpu.up.railway.app` (Cloudflare flattens it at the apex) |
+  | CNAME | `www`                 | `beyly1si.up.railway.app`                                      |
+  | TXT   | `_railway-verify`     | Railway's ownership token for the apex                         |
+  | TXT   | `_railway-verify.www` | Railway's ownership token for `www`                            |
+
+- **Railway:** both are custom domains on the `butch-ai` service (production), target port 8080, like
+  the service domain. Check them with `railway domain list` and `railway domain status butchai.online`.
+- **App settings:** none needed. The web app and API share one origin, so CORS (`CLIENT_ORIGIN`) does
+  not apply to browser requests from either domain.
+- **Leave the Cloudflare proxy off** (grey cloud). Turning it on adds a proxy hop, so `trust proxy`
+  (2) in `app.ts` would likely pick a Cloudflare address as the visitor's IP and merge rate-limit
+  buckets again. **Unverified:** it would also need the right Cloudflare SSL/TLS mode. Test both
+  before switching.
+
 ## The goal
 
 Butch runs at a public HTTPS URL on Railway, backed by a hosted PostgreSQL, so nobody needs Docker
