@@ -8,12 +8,3 @@ Feature: Start a new conversation
     When I click "New Conversation"
     Then the chat window is cleared
     And I see Butch's default greeting message
-
-  # @todo: checking the backend log end-to-end needs the admin log screen (US-08).
-  # The server test "keeps the same conversation ... (US-10)" already covers it.
-  @todo
-  Scenario: Clearing the chat window does not delete the backend log
-    Given I have an active conversation
-    When I click "New Conversation"
-    Then the prior conversation is still recorded in the backend log
-    And only the visible chat window is cleared
