@@ -11,7 +11,9 @@ He answers from verified WSU facts, links his sources, and points to the right W
 not sure. It is a Software Engineering class project by Davit Mkhoyan (Dav) and Kaiden Penney, not an
 official WSU service.
 
-- Live site: https://butch-ai-production.up.railway.app (Railway: one web service plus PostgreSQL)
+- Live site: https://butchai.online (Railway: one web service plus PostgreSQL). The domain is
+  registered at Hostinger with DNS on Cloudflare; https://butch-ai-production.up.railway.app still
+  works. Details: docs/sprint-2/HOSTING_NOTES.md, "Custom domain".
 - Repo: https://github.com/davmkh/Butch-AI (public)
 
 ## Where we are and where we are going
