@@ -4,11 +4,10 @@
 
 **Team/Project Name:** Butch AI (Davit Mkhoyan and Kaiden Penney)  
 **Sprint Dates:** 2026-10-13 to 2026-11-05  
-**Demo Video Link:** _(add after upload: unlisted YouTube link)_
+**Demo Video Link:** (https://www.youtube.com/watch?v=amteIG9gNYI)
 
 Repo: https://github.com/davmkh/Butch-AI · Live site: https://butch-ai-production.up.railway.app ·
-Board: https://github.com/users/KaidenPenney/projects/4 (private; share with the instructor before
-submitting)
+Board: https://github.com/users/KaidenPenney/projects/4
 
 ## 1. Work Completed
 
@@ -60,5 +59,3 @@ submitting)
 - The items moved from sprint 2 (DeepSeek keys, branch protection, adversarial questions, tooling upgrade, knowledge entries), the mascot art, a manual screen-reader pass, and final bug fixes and docs.
 
 ---
-
-**Before submitting:** Check that all links are accessible, GitHub issues show their current status and assigned contributors, and unfinished issues are moved to an appropriate future sprint.

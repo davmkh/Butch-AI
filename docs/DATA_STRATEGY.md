@@ -11,7 +11,7 @@ called retrieval-augmented generation (RAG), and it's what the Milestone 1 plan 
 Why this beats training for us:
 
 - **Facts go stale every semester.** Dining hours, deadlines, and events change. Editing a
-  JSON entry (later: an admin form, US-09) takes seconds; retraining takes days and money.
+  JSON entry takes seconds; retraining takes days and money.
 - **Every answer can cite its source.** Each entry has a link, so students can verify.
 - **No made-up answers.** When nothing matches, Butch says so and links the right office.
 - **Thumbs up/down (FR-08) improve the data, not the model.** Downvotes and fallbacks in
@@ -79,7 +79,7 @@ Scraping can help later, but it isn't the first step:
 - **Scraped text still needs structuring.** Hours and dates must become `hours` and `date`
   fields to power "open right now".
 
-Suggested path: keep curating by hand for sprint 1 and 2. Later, a small **ingestion script**
+Suggested path: keep curating by hand. If there is time in sprint 3, a small **ingestion script**
 can fetch a fixed list of pages with Playwright, extract hours and dates, and produce a
 _diff for a human to review_ rather than overwriting the knowledge base directly. Always keep a
 person in the loop for anything Butch states as fact.

@@ -4,8 +4,8 @@ Every acceptance scenario from the Assignment 1 requirements, what it verifies, 
 makes it pass, and its known gaps. The scenarios live in `e2e/features/`; their steps are in
 `e2e/steps/`. Run them all with `npm run e2e`.
 
-- **22 scenarios run** (all passing). **5 are `@todo`**: written, but waiting on features that
-  don't exist yet.
+- **28 scenarios run** (all passing). The admin scenarios that used to be `@todo` were removed
+  when the admin tools were dropped (sprint 2).
 - Most rules are also checked by faster tests: server tests in `server/src/*.test.ts`, UI tests
   in `client/src/App.test.tsx`. Those are listed under each feature.
 
@@ -142,27 +142,20 @@ what must be true. Each line matches one function in `e2e/steps/` by its text.
 - **Gaps:** ratings aren't shown again after a page reload (they're saved, just not re-loaded
   into the UI).
 
-## US-08: Conversation logs (`08-conversation-logs.feature`): **@todo**
+## US-08: Conversation logs (no feature file)
 
 - **What exists:** every question and reply is stored with a timestamp, reply kind, and
   knowledge entries used, with no identifying information. Checked by `app.test.ts` ("US-08 /
   FR-09") and `prismaStore.db.test.ts`. You can browse it with `npm run db:studio`.
-- **What's missing:** the **administrator review screen**, which needs login first. Both
-  scenarios run once that exists.
-
-## US-09: Admin knowledge-base editor (`09-knowledge-base-admin.feature`): **@todo**
-
-- **Missing:** the admin interface, the knowledge base in the database, and WSU sign-in
-  (NFR-06). The planned design is in ROADMAP.md, Sprint 3.
-- **Note:** "Butch can answer within 10 minutes" will be instant: the server reads the
-  knowledge base on every question (NFR-07).
+- **Dropped:** the administrator review screen and the admin knowledge-base editor (US-09) were
+  dropped in sprint 2, together with their scenarios (`08-` and `09-*.feature`). Logs are read
+  with the database viewer.
 
 ## US-10: New conversation (`10-new-conversation.feature`)
 
-| Scenario                                | What happens                                                                                                    |
-| --------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Clears the chat window                  | Ask questions until 5 bubbles exist, click "New Conversation" → only the greeting "Hey there, Coug! I'm Butch." |
-| Clearing doesn't delete the backend log | **@todo**: needs the US-08 screen to check end to end                                                           |
+| Scenario               | What happens                                                                                                    |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Clears the chat window | Ask questions until 5 bubbles exist, click "New Conversation" → only the greeting "Hey there, Coug! I'm Butch." |
 
 - **Code:** `Header.tsx` button → `useChat.reset()`: new generation, forget the conversation ID,
   back to the greeting. The server's records aren't touched.
@@ -218,6 +211,4 @@ varies.
 
 **Future features**
 
-- Streaming: text appears gradually and the typing indicator hands off cleanly.
-- The US-08 and US-09 scenarios above, plus "admin session expires" and "non-admin can't see logs".
 - Clearing recent questions (if added for shared computers).
