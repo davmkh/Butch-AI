@@ -115,6 +115,11 @@ A student types **"Is Southside open right now?"** at noon on a Monday and press
    - responds with `{ conversationId, messageId, reply, kind, sources }`.
 7. **`services/butch.ts` `reply()`** is the answer pipeline: 0. **Small talk?** Greetings, "how's your day", "who made you", "how do you work", thanks,
    and crisis words get a canned reply from `smallTalk.ts`. No search, no AI.
+   **Roundup?** "What's open right now?" (optionally "dining", "library", or "gym") and "What's
+   coming up?" (optionally "this week", "this weekend", "next week", "this month", or
+   "deadlines") ask for a list, not one fact, so search can't answer them. `roundups.ts` builds
+   the list in code from every entry's `hours` or `date`, wraps it in Butch's offline voice, and
+   links the listed entries' sources. No AI, so nothing can be made up.
    1. **Search** the knowledge base (`retrieval.ts` `search()`) for the top 3 matches, then keep
       those scoring at least `BUTCH_CONFIDENCE_THRESHOLD` (0.6).
    2. **No confident match?** DeepSeek is asked anyway, with no facts. It may answer WSU
@@ -333,6 +338,11 @@ to test "open at noon" and "closed at midnight." It's off by default and refused
 - **`smallTalk.ts`**: canned replies for greetings, "how's your day", questions about who built
   Butch and how he works, thanks, "Go Cougs!", and crisis words. Each pattern must match the
   whole message, so "hi, when is spring break?" still gets searched.
+- **`roundups.ts`**: `roundup()` answers list questions ("What's open right now?", "What's
+  coming up this week?"). It only steps in when every other word in the question is a kind of
+  place or a calendar word, so "Is Southside open?" and "When is finals week?" still go to
+  search. Open places are listed latest-closing first (up to 8); when everything is closed, the
+  first 3 to open. Dates are listed soonest first: the next 5, or all in the window asked about.
 - **`fallback.ts`**: `buildFallback()` writes the "never guess" message. `pickOffice()`
   finds the office in `offices.json` whose keywords overlap the question most. With no overlap,
   only the WSU homepage is linked. Its links are also the sources for general-knowledge answers.

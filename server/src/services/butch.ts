@@ -1,13 +1,14 @@
 import type { ButchPose, ReplyKind, SourceLink } from '@butch/shared';
 import { liveStatus } from '../knowledge/liveStatus.ts';
 import { search, type ScoredEntry } from '../knowledge/retrieval.ts';
-import type { OfficesFile } from '../knowledge/schema.ts';
+import type { KnowledgeEntry, OfficesFile } from '../knowledge/schema.ts';
 import { pullmanClock } from '../lib/pullmanTime.ts';
 import { DeepSeekApiError } from '../responders/deepseekResponder.ts';
 import type { GroundedFact, HistoryTurn, Responder, ResponderResult } from '../responders/types.ts';
 import { moodPose, poseFor, topicPose } from '../responders/voice.ts';
 import type { Store } from '../store/types.ts';
 import { buildFallback } from './fallback.ts';
+import { roundup } from './roundups.ts';
 import { smallTalk } from './smallTalk.ts';
 
 /** Below the confidence threshold but close enough to hand DeepSeek as context. */
@@ -39,6 +40,7 @@ export interface ButchOptions {
 /**
  * Butch's answer pipeline:
  *   0. small talk ("hi", "thanks", "Go Cougs!") or a crisis -> a canned reply, no search
+ *      a roundup ("What's open right now?", "What's coming up?") -> a list worked out in code
  *   1. search the knowledge base for the question
  *   2. not confident?  -> let DeepSeek answer WSU questions from what it knows, with
  *      no made-up dates or hours; off-topic or offline -> fallback with a link to the
@@ -63,7 +65,20 @@ export class Butch {
     const chat = smallTalk(question);
     if (chat) return { ...chat, kind: 'answer', entryIds: [], generalKnowledge: false };
 
-    const found = search(await store.listKnowledge(), question, {
+    const knowledge = await store.listKnowledge();
+    const listed = roundup(question, knowledge, now);
+    if (listed) {
+      return {
+        text: listed.text,
+        kind: 'answer',
+        sources: uniqueLinks(listed.entries),
+        pose: listed.pose,
+        entryIds: listed.entries.map((e) => e.id),
+        generalKnowledge: false,
+      };
+    }
+
+    const found = search(knowledge, question, {
       limit: maxFacts,
       today: pullmanClock(now).isoDate,
     });
@@ -89,7 +104,9 @@ export class Butch {
       text: result.text,
       kind: 'answer',
       // Links from the best matches only: "Sigma Chi" shouldn't cite Chi Sigma Alpha's page.
-      sources: uniqueLinks(facts.filter((f) => f.score >= facts[0]!.score - 0.01)),
+      sources: uniqueLinks(
+        facts.filter((f) => f.score >= facts[0]!.score - 0.01).map((f) => f.entry),
+      ),
       pose: moodPose(question) ?? poseFor(facts[0]!.entry.category),
       entryIds: facts.map((f) => f.entry.id),
       generalKnowledge: false,
@@ -136,7 +153,10 @@ export class Butch {
     if (!result.answered) return this.fallback(question);
 
     // Point to the related entries' sources first, then to where the student can double-check.
-    const sources = [...uniqueLinks(related), ...buildFallback(question, offices).sources];
+    const sources = [
+      ...uniqueLinks(related.map((f) => f.entry)),
+      ...buildFallback(question, offices).sources,
+    ];
     return {
       text: result.text,
       kind: 'answer',
@@ -163,9 +183,9 @@ export class Butch {
   }
 }
 
-function uniqueLinks(facts: GroundedFact[]): SourceLink[] {
+function uniqueLinks(entries: KnowledgeEntry[]): SourceLink[] {
   const byUrl = new Map<string, SourceLink>();
-  for (const link of facts.flatMap((f) => f.entry.links)) {
+  for (const link of entries.flatMap((e) => e.links)) {
     if (!byUrl.has(link.url)) byUrl.set(link.url, link);
   }
   return [...byUrl.values()].slice(0, 3);

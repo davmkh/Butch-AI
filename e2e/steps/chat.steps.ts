@@ -100,6 +100,21 @@ Then('the response includes the times and days that Southside is open', async ({
   await expect(chat.lastReply).toContainText('Mon–Fri 7:30 AM–9:00 PM; Sat–Sun 8:30 AM–7:30 PM');
 });
 
+Then('Butch lists the dining spots open right now with their closing times', async ({ chat }) => {
+  await expect(chat.lastReply).toContainText('Open right now:');
+  await expect(chat.lastReply).toContainText(/- .+, until \d{1,2}:\d{2} [AP]M/);
+});
+
+Then('Butch lists the next dates on the calendar in order', async ({ chat }) => {
+  await expect(chat.lastReply).toContainText('Coming up:');
+  // The first line is the soonest date: Fall 2026 Family Weekend starts Fri, Oct 2.
+  await expect(chat.lastReply).toContainText(/Coming up:\s*- Fri, Oct 2/);
+});
+
+Then('the list includes {string}', async ({ chat }, line: string) => {
+  await expect(chat.lastReply).toContainText(line);
+});
+
 Then('Butch responds with a specific date for the deadline to drop classes', async ({ chat }) => {
   await expect(chat.lastReply).toContainText('Tuesday, September 22, 2026');
 });

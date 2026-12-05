@@ -17,3 +17,9 @@ Feature: Checking dining hall hours
     When the user asks "Is Southside open right now?"
     Then Butch responds that Southside is currently closed
     And the response includes the times and days that Southside is open
+
+  Scenario: Listing the dining spots open right now
+    Given it is 12:00 PM on a Monday
+    When the user asks "What dining is open now?"
+    Then Butch lists the dining spots open right now with their closing times
+    And the list includes "Southside Café, until 9:00 PM"
