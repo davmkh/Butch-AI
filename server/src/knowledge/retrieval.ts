@@ -62,6 +62,11 @@ const TIME_WORDS = new Set(
     .map((word) => stem(word)),
 );
 
+/** True for a tokenized word about *when* rather than *what* ("open", "tonight"). */
+export function isTimeWord(word: string): boolean {
+  return TIME_WORDS.has(word);
+}
+
 /**
  * Trims simple English endings so "classes" matches "class", "hours" matches
  * "hour", and "swimming" matches "swim".

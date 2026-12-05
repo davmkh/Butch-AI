@@ -58,12 +58,15 @@ what must be true. Each line matches one function in `e2e/steps/` by its text.
 
 ## US-03: Dining hall hours (`03-dining-hours.feature`)
 
-| Scenario              | Pinned time                | What happens                                                                            |
-| --------------------- | -------------------------- | --------------------------------------------------------------------------------------- |
-| Dining hall is open   | Mon Sept 21, 2026 12:00 PM | "Southside Café: open right now, closing at 9:00 PM today"                              |
-| Dining hall is closed | Tue Sept 22, 2026 12:00 AM | "Southside Café: closed right now" + "Mon–Fri 7:30 AM–9:00 PM; Sat–Sun 8:30 AM–7:30 PM" |
+| Scenario                                | Pinned time                | What happens                                                                            |
+| --------------------------------------- | -------------------------- | --------------------------------------------------------------------------------------- |
+| Dining hall is open                     | Mon Sept 21, 2026 12:00 PM | "Southside Café: open right now, closing at 9:00 PM today"                              |
+| Dining hall is closed                   | Tue Sept 22, 2026 12:00 AM | "Southside Café: closed right now" + "Mon–Fri 7:30 AM–9:00 PM; Sat–Sun 8:30 AM–7:30 PM" |
+| Listing the dining spots open right now | Mon Sept 21, 2026 12:00 PM | "Open right now:" list, including "Southside Café, until 9:00 PM"                       |
 
-- **Code:** `liveStatus.ts` `describeHours()` and `lib/pullmanTime.ts`.
+- **Code:** `liveStatus.ts` `describeHours()` and `lib/pullmanTime.ts`. The list scenario
+  ("What dining is open now?", added in sprint 3) is `services/roundups.ts`, tested in
+  `roundups.test.ts` (also: everything closed at midnight lists the first 3 to open).
 - **Updated from the draft:** real hours (7:30 AM–9:00 PM) instead of 7 AM–8 PM. The step
   "Southside Café is open from 7:30 AM to 9:00 PM on Mondays" verifies this against the data.
 - **Also tested by:** `liveStatus.test.ts`: opens later today, next opens tomorrow (Saturday),
@@ -77,8 +80,11 @@ what must be true. Each line matches one function in `e2e/steps/` by its text.
 | ---------------------- | -------------------------- | ------------------------------------------------------------------------------------------ |
 | Deadline hasn't passed | Tue Sept 1, 2026 (week 2)  | "Tuesday, September 22, 2026", "Fall 2026 deadline to drop a course", "21 days from today" |
 | Deadline passed        | Fri Sept 25, 2026 (week 5) | "already passed", "late withdrawal options", link to the Office of the Registrar           |
+| Listing upcoming dates | Fri Sept 25, 2026 (week 5) | "Coming up:" list starting Fri, Oct 2, including "Fall 2026 Family Weekend (in 7 days)"    |
 
-- **Code:** `liveStatus.ts` `describeDate()`. `retrieval.ts` breaks the Fall/Spring tie in favor
+- **Code:** `liveStatus.ts` `describeDate()`. "What's coming up?" (added in sprint 3) is
+  `services/roundups.ts`, tested in `roundups.test.ts` (windows, deadlines only, no past dates).
+  `retrieval.ts` breaks the Fall/Spring tie in favor
   of the date nearest today.
 - **Changed from the draft:** the "passed" scenario used week 2, but the real Fall 2026 drop
   deadline (Sept 22) is in week 5.

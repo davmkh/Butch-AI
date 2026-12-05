@@ -33,18 +33,18 @@ with `npm test`; Gherkin scenarios run with `npm run e2e`.
 
 ## User stories
 
-| Story | Feature file                      | Status                                                                 |
-| ----- | --------------------------------- | ---------------------------------------------------------------------- |
-| US-01 | `01-submit-question.feature`      | Passing                                                                |
-| US-02 | `02-fallback.feature`             | Passing                                                                |
-| US-03 | `03-dining-hours.feature`         | Passing (hours updated to real Southside times)                        |
-| US-04 | `04-academic-deadline.feature`    | Passing ("passed" scenario moved to week 5 to match the real calendar) |
-| US-05 | `05-quick-prompts.feature`        | Passing                                                                |
-| US-06 | `06-theme-and-mascot.feature`     | Passing (reaction poses and emoji added in sprint 3)                   |
-| US-07 | `07-rate-responses.feature`       | Passing                                                                |
-| US-08 | `08-conversation-logs.feature`    | @todo: needs admin log review screen                                   |
-| US-09 | `09-knowledge-base-admin.feature` | @todo: needs admin interface                                           |
-| US-10 | `10-new-conversation.feature`     | Scenario 1 passing; scenario 2 @todo (needs US-08 screen)              |
+| Story | Feature file                      | Status                                                                                |
+| ----- | --------------------------------- | ------------------------------------------------------------------------------------- |
+| US-01 | `01-submit-question.feature`      | Passing                                                                               |
+| US-02 | `02-fallback.feature`             | Passing                                                                               |
+| US-03 | `03-dining-hours.feature`         | Passing (hours updated to real Southside times; "what's open" list added in sprint 3) |
+| US-04 | `04-academic-deadline.feature`    | Passing ("passed" scenario moved to week 5; "coming up" list added in sprint 3)       |
+| US-05 | `05-quick-prompts.feature`        | Passing                                                                               |
+| US-06 | `06-theme-and-mascot.feature`     | Passing (reaction poses and emoji added in sprint 3)                                  |
+| US-07 | `07-rate-responses.feature`       | Passing                                                                               |
+| US-08 | `08-conversation-logs.feature`    | @todo: needs admin log review screen                                                  |
+| US-09 | `09-knowledge-base-admin.feature` | @todo: needs admin interface                                                          |
+| US-10 | `10-new-conversation.feature`     | Scenario 1 passing; scenario 2 @todo (needs US-08 screen)                             |
 
 ## Gaps noted in Assignment 1
 

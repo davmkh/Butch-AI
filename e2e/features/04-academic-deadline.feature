@@ -17,3 +17,10 @@ Feature: Finding an academic deadline
     When the user asks "What is the last day to drop a class?"
     Then Butch responds that the drop deadline has already passed
     And includes a link to the Registrar's Office for late withdrawal options
+
+  Scenario: Listing upcoming dates
+    Given it is the 5th week of classes
+    And the knowledge base contains the academic school calendar
+    When the user asks "What's coming up?"
+    Then Butch lists the next dates on the calendar in order
+    And the list includes "Fall 2026 Family Weekend (in 7 days)"

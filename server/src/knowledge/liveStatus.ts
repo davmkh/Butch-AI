@@ -24,7 +24,7 @@ export function liveStatus(entry: KnowledgeEntry, now: Date): string | undefined
 
 const DAY_ORDER: Weekday[] = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 const WEEK_DISPLAY_ORDER: Weekday[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
-const DAY_NAME: Record<Weekday, string> = {
+export const DAY_NAME: Record<Weekday, string> = {
   sun: 'Sunday',
   mon: 'Monday',
   tue: 'Tuesday',
@@ -45,7 +45,8 @@ const DAY_ABBR: Record<Weekday, string> = {
 
 type Range = [open: number, close: number];
 
-function rangesOn(hours: WeeklyHours, day: Weekday): Range[] {
+/** A day's open periods in minutes since midnight, earliest first. */
+export function rangesOn(hours: WeeklyHours, day: Weekday): Range[] {
   return (hours[day] ?? [])
     .map(([open, close]): Range => [toMinutes(open), toMinutes(close)])
     .sort((a, b) => a[0] - b[0]);

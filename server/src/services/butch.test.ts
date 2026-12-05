@@ -99,6 +99,16 @@ describe('Butch', () => {
     expect(respond).not.toHaveBeenCalled();
   });
 
+  it('answers roundups from the knowledge base without calling the responder', async () => {
+    const respond = vi.fn();
+    const { butch } = await buildButch({ name: 'deepseek', respond });
+    const reply = await butch.reply('What’s open right now?', [], pullman('2026-09-21 12:00'));
+    expect(reply).toMatchObject({ kind: 'answer', generalKnowledge: false });
+    expect(reply.entryIds.length).toBeGreaterThan(0);
+    expect(reply.sources.length).toBeGreaterThan(0);
+    expect(respond).not.toHaveBeenCalled();
+  });
+
   it('picks a pose from what the answer is about', async () => {
     const { butch } = await buildButch(new OfflineResponder());
     expect((await butch.reply('student football tickets', [], now)).pose).toBe('hype');
